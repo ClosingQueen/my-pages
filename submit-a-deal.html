@@ -1765,6 +1765,7 @@ function dealFields(r){
   };
 }
 function dataURLtoFile(u,name){const [h,b]=u.split(',');const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new File([a],name,{type:h.match(/:(.*?);/)[1]})}
+const AJDF_DESK='https://reioffer.net/app/intake/web';function toDesk(o){try{const b=new Blob([JSON.stringify(o)],{type:'text/plain'});if(!(navigator.sendBeacon&&navigator.sendBeacon(AJDF_DESK,b)))fetch(AJDF_DESK,{method:'POST',body:b,mode:'no-cors',keepalive:true})}catch(e){}}
 async function goLive(){
   const r=calc(D);const items=step3Items(r);
   const miss=items.filter(i=>!(i[1]===true||i[2]==='opt')).map(i=>i[0]);
@@ -1775,6 +1776,7 @@ async function goLive(){
   D.status='Submitted';D.submittedAt=Date.now();D.liveAt=D.liveAt||Date.now();D.wholesaler={...ME};saveDeal(false,true);
   const fields=dealFields(r);
   const slim=structuredClone(D);delete slim.photo;
+  toDesk(Object.assign({_desk:'ws',_source:'Submit a Deal page',deal:slim},fields)); // master desk copy (AJDF desk 0.3.0)
   const name=(D.address||'deal').replace(/[^a-z0-9]+/gi,'-').slice(0,60);
   const photoFile=D.photo?dataURLtoFile(D.photo,name+'-exterior.jpg'):null,cfile=FILES[D.id]||null;
   const btn=$('#goLiveBtn');btn.textContent='Submitting…';btn.disabled=true;
